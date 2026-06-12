@@ -1,0 +1,114 @@
+<div class="container-app py-10 space-y-8 max-w-5xl">
+  <div class="space-y-1.5">
+    <h1 class="text-3xl font-black tracking-tight text-foreground uppercase">Completar Pedido</h1>
+    <p class="text-xs text-muted-foreground">Ingresa tus datos de entrega para finalizar tu pedido por WhatsApp.</p>
+  </div>
+
+  <!-- Error Alert -->
+  <div *ngIf="errorMessage()" class="flex gap-2 items-start p-4 bg-red-950/20 border border-red-800/40 rounded-xl text-xs text-red-300 animate-in fade-in">
+    <ng-icon name="lucideInfo" class="text-sm mt-0.5"></ng-icon>
+    <div>
+      <p class="font-bold">Error al procesar el pedido</p>
+      <p class="text-red-400/80">{{ errorMessage() }}</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+    <!-- Delivery Details Form -->
+    <div class="md:col-span-2 space-y-6">
+      <div class="glass-card p-6 shadow-lg">
+        <h2 class="text-base font-bold text-foreground mb-6 uppercase tracking-wider">Información de Envío</h2>
+
+        <!-- Login Prompt if Guest -->
+        <div *ngIf="!authService.isLoggedIn()" class="p-4 bg-amber-500/10 border border-amber-500/25 rounded-xl text-xs text-amber-300 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex gap-2.5 items-center">
+            <span class="text-lg">🔒</span>
+            <p>Necesitas iniciar sesión para poder confirmar tu pedido.</p>
+          </div>
+          <a routerLink="/login" hlmBtn class="text-[10px] font-bold py-1.5 px-4 rounded-lg btn-primary whitespace-nowrap">Iniciar Sesión</a>
+        </div>
+
+        <form [formGroup]="checkoutForm" (ngSubmit)="onSubmit()" class="space-y-5">
+          <!-- Address Field -->
+          <div class="space-y-1.5">
+            <label hlmLabel for="address" class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Dirección Completa de Entrega</label>
+            <input hlmInput type="text" id="address" formControlName="address" placeholder="Ej: Calle Los Claveles #124, Zona Sur" class="input-field" />
+            <span *ngIf="checkoutForm.get('address')?.touched && checkoutForm.get('address')?.errors?.['required']" class="text-[10px] text-destructive block mt-1">
+              La dirección es requerida.
+            </span>
+            <span *ngIf="checkoutForm.get('address')?.touched && checkoutForm.get('address')?.errors?.['minlength']" class="text-[10px] text-destructive block mt-1">
+              Ingresa una dirección detallada (mínimo 10 caracteres).
+            </span>
+          </div>
+
+          <!-- Phone Field -->
+          <div class="space-y-1.5">
+            <label hlmLabel for="phone" class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Teléfono / Celular de Contacto</label>
+            <input hlmInput type="tel" id="phone" formControlName="phone" placeholder="Ej: 71234567" class="input-field" />
+            <span *ngIf="checkoutForm.get('phone')?.touched && checkoutForm.get('phone')?.errors?.['required']" class="text-[10px] text-destructive block mt-1">
+              El teléfono es requerido.
+            </span>
+            <span *ngIf="checkoutForm.get('phone')?.touched && checkoutForm.get('phone')?.errors?.['pattern']" class="text-[10px] text-destructive block mt-1">
+              El teléfono debe contener únicamente números.
+            </span>
+            <span *ngIf="checkoutForm.get('phone')?.touched && checkoutForm.get('phone')?.errors?.['minlength']" class="text-[10px] text-destructive block mt-1">
+              El teléfono debe tener al menos 7 dígitos.
+            </span>
+          </div>
+
+          <div class="pt-4 border-t border-zinc-900/60">
+            <button hlmBtn type="submit" [disabled]="isLoading() || !authService.isLoggedIn()" class="w-full py-3.5 rounded-xl btn-primary flex items-center justify-center gap-2">
+              <span *ngIf="isLoading()" class="h-4 w-4 border-2 border-zinc-950 border-t-transparent rounded-full animate-spin"></span>
+              <span>{{ isLoading() ? 'Procesando...' : 'Confirmar Pedido y Enviar a WhatsApp 💬' }}</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Order Items Summary Column (Vintage Parchment Style) -->
+    <div class="space-y-6">
+      <div class="bg-[#f3e9d0] text-[#4a341f] border-2 border-[#e3d7bb] rounded-2xl p-6 shadow-xl relative overflow-hidden font-mono shadow-amber-950/15">
+        <!-- Decorative top bar -->
+        <div class="absolute top-0 left-0 w-full h-1 bg-[#c5a872]"></div>
+        
+        <h2 class="text-xs font-black uppercase tracking-widest text-[#2f1f10] pb-3 border-b-2 border-dashed border-[#c5a872]/45 flex items-center gap-1.5">
+          <span>🧾</span> NOTA DE COMPRA
+        </h2>
+        
+        <!-- Cart Items Scrollable List -->
+        <div class="space-y-3 max-h-64 overflow-y-auto pr-1 py-4 border-b-2 border-dashed border-[#c5a872]/45">
+          <div *ngFor="let item of cartService.items()" class="flex items-start justify-between text-[11px] leading-normal">
+            <div class="flex flex-col max-w-[160px]">
+              <span class="font-bold text-[#2f1f10]">{{ item.product.name }}</span>
+              <span class="text-[#846647] text-[9px] uppercase">CANTIDAD: {{ item.quantity }}</span>
+            </div>
+            <span class="font-bold text-[#2f1f10] font-mono">${{ (item.product.price * item.quantity) | number:'1.2-2' }}</span>
+          </div>
+        </div>
+
+        <!-- Total Calculation -->
+        <div class="pt-4 space-y-2 text-[11px]">
+          <div class="flex justify-between text-[#846647]">
+            <span>SUBTOTAL</span>
+            <span class="font-mono">${{ cartService.total() | number:'1.2-2' }}</span>
+          </div>
+          <div class="flex justify-between text-[#846647]">
+            <span>ENVÍO CAVA</span>
+            <span class="font-bold text-[#2f1f10]">GRATIS</span>
+          </div>
+          
+          <div class="pt-3 border-t border-[#c5a872]/30 flex justify-between items-center text-xs font-black">
+            <span class="text-[#2f1f10] uppercase">TOTAL NETO</span>
+            <span class="text-xs text-[#f3e9d0] bg-[#2f1f10] px-2.5 py-0.5 rounded font-mono">${{ cartService.total() | number:'1.2-2' }}</span>
+          </div>
+        </div>
+        
+        <!-- Bottom seal decorative stamp -->
+        <div class="pt-6 text-center text-[8px] text-[#846647]/50 uppercase tracking-widest leading-none">
+          CAVA CERTIFICADA - LICORERÍA PREMIUM
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

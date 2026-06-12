@@ -1,0 +1,160 @@
+<header class="sticky top-4 z-50 w-full max-w-7xl mx-auto px-4">
+  <div class="flex h-16 items-center justify-between px-6 rounded-2xl border border-zinc-800/85 bg-zinc-950/70 backdrop-blur-md shadow-xl shadow-black/45">
+    <!-- Brand Logo -->
+    <a routerLink="/" class="flex items-center gap-2.5 text-lg font-bold tracking-tight hover:opacity-95 transition-opacity">
+      <div class="flex items-center justify-center w-8 h-8 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-500 text-base shadow-[0_0_10px_rgba(245,158,11,0.05)]">
+        🍷
+      </div>
+      <span class="gradient-text font-black tracking-wide">Licorería Premium</span>
+    </a>
+
+    <!-- Desktop Navigation Links -->
+    <nav class="hidden md:flex items-center gap-6 text-xs font-semibold uppercase tracking-wider">
+      <a routerLink="/products" routerLinkActive="text-primary font-bold" [routerLinkActiveOptions]="{exact: true}" class="text-muted-foreground hover:text-foreground transition-colors py-1">
+        Catálogo
+      </a>
+      <a *ngIf="authService.isLoggedIn()" routerLink="/my-orders" routerLinkActive="text-primary font-bold" class="text-muted-foreground hover:text-foreground transition-colors py-1">
+        Mis Pedidos
+      </a>
+      <a *ngIf="authService.isAdmin()" routerLink="/admin/products" routerLinkActive="text-primary font-bold" class="text-muted-foreground hover:text-foreground transition-colors py-1">
+        Admin Productos
+      </a>
+      <a *ngIf="authService.isAdmin()" routerLink="/admin/orders" routerLinkActive="text-primary font-bold" class="text-muted-foreground hover:text-foreground transition-colors py-1">
+        Admin Pedidos
+      </a>
+    </nav>
+
+    <!-- Right-side Actions (Cart, Profile, Auth) -->
+    <div class="flex items-center gap-4">
+      <!-- Spartan UI Sheet for Cart -->
+      <hlm-sheet>
+        <button hlmBtn variant="ghost" size="icon" class="relative rounded-full hover:bg-zinc-900 border border-transparent hover:border-zinc-800 text-foreground" hlmSheetTrigger aria-label="Abrir carrito">
+          <ng-icon name="lucideShoppingCart" class="text-lg"></ng-icon>
+          <span *ngIf="cartService.itemCount() > 0" class="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[9px] font-black text-zinc-950 shadow-sm shadow-black">
+            {{ cartService.itemCount() }}
+          </span>
+        </button>
+
+        <hlm-sheet-content *brnSheetContent="let context" class="flex flex-col h-full w-full sm:max-w-md bg-zinc-950/95 backdrop-blur-md border-l border-zinc-850">
+          <hlm-sheet-header class="border-b border-zinc-900 pb-4">
+            <h2 hlmSheetTitle class="text-lg font-bold flex items-center gap-2">
+              <ng-icon name="lucideShoppingCart" class="text-primary"></ng-icon>
+              <span>Carrito de Compras</span>
+            </h2>
+            <p hlmSheetDescription class="text-muted-foreground text-xs">
+              Tus licores y bebidas seleccionadas para la ocasión.
+            </p>
+          </hlm-sheet-header>
+
+          <!-- Scrollable Cart Items List -->
+          <div class="flex-1 overflow-y-auto py-4 space-y-3 pr-1">
+            <div *ngIf="cartService.items().length === 0" class="flex flex-col items-center justify-center h-48 text-muted-foreground text-center space-y-2">
+              <span class="text-3xl block">🥂</span>
+              <p class="font-bold text-sm text-foreground">Tu cava está vacía</p>
+              <p class="text-xs max-w-[200px] text-muted-foreground/60">¡Explora nuestro catálogo y añade botellas a tu colección!</p>
+            </div>
+
+            <div *ngFor="let item of cartService.items()" class="flex gap-3 p-3 bg-zinc-900/40 rounded-xl border border-zinc-850 hover:border-zinc-800 transition-colors">
+              <div class="h-14 w-14 flex-shrink-0 overflow-hidden rounded-lg bg-zinc-950 flex items-center justify-center border border-zinc-850">
+                <img [src]="item.product.image || 'assets/no-image.png'" [alt]="item.product.name" class="h-full w-full object-cover" />
+              </div>
+              <div class="flex flex-1 flex-col justify-between">
+                <div>
+                  <h4 class="text-xs font-bold line-clamp-1 text-foreground">{{ item.product.name }}</h4>
+                  <p class="text-[10px] text-muted-foreground">{{ item.product.category }}</p>
+                </div>
+                <div class="flex items-center justify-between mt-1">
+                  <!-- Pricing -->
+                  <div class="text-[11px] font-medium">
+                    <span class="text-foreground">${{ item.product.price | number:'1.2-2' }}</span>
+                    <span class="text-muted-foreground/60 text-[9px]"> c/u</span>
+                  </div>
+                  <!-- Quantity Controls -->
+                  <div class="flex items-center gap-1 bg-zinc-950 border border-zinc-850 rounded-lg p-0.5">
+                    <button (click)="cartService.updateQuantity(item.product.id, item.quantity - 1)" class="h-5 w-5 rounded-md hover:bg-zinc-900 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors" aria-label="Disminuir cantidad">
+                      <ng-icon name="lucideMinus" class="text-[10px]"></ng-icon>
+                    </button>
+                    <span class="text-[11px] font-bold w-5 text-center text-foreground">{{ item.quantity }}</span>
+                    <button (click)="cartService.addToCart(item.product, 1)" class="h-5 w-5 rounded-md hover:bg-zinc-900 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors" aria-label="Aumentar cantidad">
+                      <ng-icon name="lucidePlus" class="text-[10px]"></ng-icon>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <!-- Delete Button & Subtotal -->
+              <div class="flex flex-col justify-between items-end">
+                <button (click)="cartService.removeFromCart(item.product.id)" class="text-muted-foreground hover:text-destructive p-1 rounded-md transition-colors" aria-label="Eliminar artículo">
+                  <ng-icon name="lucideTrash2" class="text-xs"></ng-icon>
+                </button>
+                <span class="text-xs font-bold text-foreground font-mono">${{ (item.product.price * item.quantity) | number:'1.2-2' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sheet Footer -->
+          <div *ngIf="cartService.items().length > 0" class="border-t border-zinc-900 pt-4 space-y-4">
+            <div class="flex justify-between items-center text-xs">
+              <span class="text-muted-foreground font-semibold uppercase tracking-wider">Subtotal</span>
+              <span class="text-base font-bold text-primary font-mono">${{ cartService.total() | number:'1.2-2' }}</span>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-3">
+              <button hlmBtn variant="outline" class="w-full text-xs py-2 rounded-xl border-zinc-850 text-muted-foreground hover:text-foreground hover:bg-zinc-900" (click)="cartService.clearCart()">
+                Vaciar Carrito
+              </button>
+              <button hlmBtn class="w-full text-xs py-2 rounded-xl btn-primary" (click)="goToCheckout(context.close)">
+                Realizar Pedido
+              </button>
+            </div>
+          </div>
+        </hlm-sheet-content>
+      </hlm-sheet>
+
+      <!-- User Authentication & Settings Menu -->
+      <div *ngIf="authService.isLoggedIn(); else guestTpl" class="flex items-center gap-3">
+        <span class="hidden lg:inline-block text-[11px] text-muted-foreground font-medium">
+          Hola, <strong class="text-foreground font-semibold">{{ authService.currentUser()?.name }}</strong>
+        </span>
+        <button (click)="authService.logout()" hlmBtn variant="ghost" size="icon" class="rounded-full hover:bg-zinc-900 hover:text-destructive text-muted-foreground" aria-label="Cerrar sesión">
+          <ng-icon name="lucideLogOut" class="text-base"></ng-icon>
+        </button>
+      </div>
+
+      <ng-template #guestTpl>
+        <div class="hidden sm:flex items-center gap-2">
+          <a routerLink="/login" hlmBtn variant="ghost" class="text-xs px-3.5 py-1.5 rounded-xl text-foreground font-semibold hover:bg-zinc-900/50">Ingresar</a>
+          <a routerLink="/register" hlmBtn class="text-xs px-3.5 py-1.5 rounded-xl btn-primary">Registrarse</a>
+        </div>
+      </ng-template>
+
+      <!-- Responsive Mobile Navigation Trigger -->
+      <button (click)="toggleMobileMenu()" hlmBtn variant="ghost" size="icon" class="md:hidden rounded-full hover:bg-zinc-900 text-foreground" aria-label="Menú de navegación">
+        <ng-icon [name]="isMobileMenuOpen() ? 'lucideX' : 'lucideMenu'" class="text-lg"></ng-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Dropdown Navigation -->
+  <div *ngIf="isMobileMenuOpen()" class="md:hidden mt-2 p-4 rounded-xl border border-zinc-800/85 bg-zinc-950/95 backdrop-blur-md shadow-xl shadow-black/45 animate-in fade-in slide-in-from-top duration-200">
+    <nav class="flex flex-col gap-3 text-xs font-semibold uppercase tracking-wider">
+      <a routerLink="/products" (click)="toggleMobileMenu()" class="text-muted-foreground hover:text-foreground py-2 border-b border-zinc-900">
+        Catálogo
+      </a>
+      <a *ngIf="authService.isLoggedIn()" routerLink="/my-orders" (click)="toggleMobileMenu()" class="text-muted-foreground hover:text-foreground py-2 border-b border-zinc-900">
+        Mis Pedidos
+      </a>
+      <a *ngIf="authService.isAdmin()" routerLink="/admin/products" (click)="toggleMobileMenu()" class="text-muted-foreground hover:text-foreground py-2 border-b border-zinc-900">
+        Admin Productos
+      </a>
+      <a *ngIf="authService.isAdmin()" routerLink="/admin/orders" (click)="toggleMobileMenu()" class="text-muted-foreground hover:text-foreground py-2">
+        Admin Pedidos
+      </a>
+      
+      <div *ngIf="!authService.isLoggedIn()" class="flex flex-col gap-2 pt-3 border-t border-zinc-900">
+        <a routerLink="/login" (click)="toggleMobileMenu()" hlmBtn variant="outline" class="w-full text-center py-2 text-xs rounded-xl border-zinc-850 hover:bg-zinc-900">Ingresar</a>
+        <a routerLink="/register" (click)="toggleMobileMenu()" hlmBtn class="w-full text-center py-2 text-xs rounded-xl btn-primary">Registrarse</a>
+      </div>
+    </nav>
+  </div>
+</header>
+

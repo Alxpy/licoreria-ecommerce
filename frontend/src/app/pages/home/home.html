@@ -1,0 +1,166 @@
+<div class="space-y-24 pb-24">
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden min-h-[75vh] flex items-center justify-center bg-cover bg-center rounded-b-[2.5rem] border-b border-zinc-850 shadow-2xl"
+           style="background-image: linear-gradient(to bottom, rgba(20, 20, 24, 0.45) 0%, oklch(0.14 0.015 240) 95%), url('/hero_cellar_bg.png');">
+    
+    <div class="container-app relative z-10 flex flex-col items-center text-center space-y-6 max-w-3xl py-16">
+      <div class="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-primary backdrop-blur-sm shadow-[0_0_15px_rgba(245,158,11,0.08)]">
+        ✨ Calidad y Exclusividad Garantizada
+      </div>
+      
+      <h1 class="text-4xl sm:text-5xl md:text-7xl font-black tracking-tight text-foreground leading-[1.05]">
+        Tu Licorería de Confianza <br />
+        <span class="gradient-text">a un Clic de Distancia</span>
+      </h1>
+      
+      <p class="text-xs sm:text-sm text-muted-foreground max-w-lg leading-relaxed">
+        Explora las más prestigiosas marcas de destilados, vinos y cervezas seleccionadas por sumilleres. Pide en línea y recíbelo rápidamente en la comodidad de tu hogar.
+      </p>
+      
+      <div class="flex flex-wrap justify-center gap-4 pt-6">
+        <a routerLink="/products" hlmBtn class="px-8 py-3.5 rounded-xl btn-primary">
+          Explorar Catálogo
+        </a>
+        <a routerLink="/products" [queryParams]="{ category: 'Whisky' }" hlmBtn variant="outline" class="px-8 py-3.5 rounded-xl btn-secondary">
+          Ver Destilados
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Products Section -->
+  <section *ngIf="featuredProducts().length > 0" class="container-app space-y-10">
+    <div class="text-center space-y-2">
+      <div class="flex items-center justify-center gap-2">
+        <div class="gold-line"></div>
+        <span class="text-[10px] font-bold uppercase tracking-widest text-primary">Nuestra Selección</span>
+        <div class="gold-line"></div>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-foreground">Colección Destacada</h2>
+      <p class="text-xs text-muted-foreground max-w-md mx-auto">
+        Botellas exclusivas y blends de prestigio listos para acompañar tus grandes momentos.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div *ngFor="let product of featuredProducts()" class="group product-card flex flex-col justify-between">
+        <!-- Image Container -->
+        <div class="relative aspect-square w-full bg-zinc-950/60 flex items-center justify-center overflow-hidden border-b border-zinc-900/60">
+          <img [src]="product.image || 'assets/no-image.png'" [alt]="product.name" class="h-[80%] w-[80%] object-contain group-hover:scale-110 transition-transform duration-500" />
+          
+          <!-- Wax Seal Badge (Category) -->
+          <span class="absolute top-3 left-3 badge-category">
+            {{ product.category }}
+          </span>
+
+          <!-- Out of Stock Badge -->
+          <span *ngIf="product.stock === 0" class="absolute top-3 right-3 text-[9px] font-black uppercase tracking-wider bg-red-950/90 text-red-200 border border-red-800/40 px-2 py-0.5 rounded-md">
+            Agotado
+          </span>
+        </div>
+
+        <!-- Info & Add to Cart -->
+        <div class="p-4 flex-1 flex flex-col justify-between">
+          <div class="space-y-1 mb-3">
+            <h3 class="text-xs font-bold text-foreground line-clamp-1 group-hover:text-primary transition-colors">{{ product.name }}</h3>
+            <p class="text-[10px] text-muted-foreground/80 line-clamp-2 leading-relaxed min-h-[2.5rem]">{{ product.description }}</p>
+          </div>
+
+          <div class="flex items-center justify-between border-t border-zinc-900/40 pt-3">
+            <div class="flex flex-col">
+              <span class="text-[9px] text-muted-foreground/60 uppercase font-bold tracking-wider">Precio</span>
+              <span class="text-sm font-black text-foreground font-mono">${{ product.price | number:'1.2-2' }}</span>
+            </div>
+
+            <button hlmBtn [disabled]="isOutOfStock(product) || product.stock === 0" (click)="addToCart(product)"
+                    class="text-[10px] font-bold px-3 py-1.5 rounded-lg btn-primary hover:shadow-lg disabled:opacity-50">
+              {{ product.stock === 0 ? 'Sin stock' : isOutOfStock(product) ? 'En carrito' : 'Agregar' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Nosotros / Quiénes Somos Section (Consolidated) -->
+  <section class="container-app max-w-5xl">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center bg-zinc-950/40 border border-zinc-900 rounded-3xl p-8 md:p-12 shadow-lg">
+      
+      <!-- Left Column: About Us -->
+      <div class="space-y-6">
+        <div class="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-amber-500/5 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary">
+          🍷 Nosotros
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-foreground">¿Quiénes Somos?</h2>
+        
+        <p class="text-xs text-muted-foreground leading-relaxed">
+          En <strong>Licorería Premium</strong>, nos apasiona conectar a los amantes del buen beber con los mejores sabores e historias embotelladas del mundo. Nacimos con el propósito de refinar la compra de licores a domicilio, asegurando una curaduría intachable y una entrega confiable.
+        </p>
+
+        <!-- Decorative Cask Frame -->
+        <div class="relative overflow-hidden rounded-2xl border border-zinc-850 bg-zinc-950/80 aspect-video shadow-md">
+          <img src="/about_cellar.png" alt="Barricas en la Cava" class="w-full h-full object-cover opacity-85 hover:scale-102 transition-transform duration-700" />
+          <div class="absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-transparent to-transparent"></div>
+        </div>
+      </div>
+      
+      <!-- Right Column: Mission & Vision -->
+      <div class="flex flex-col gap-6">
+        <div class="p-6 border border-zinc-850 bg-zinc-900/30 rounded-2xl space-y-3 shadow-inner">
+          <h3 class="font-bold text-sm text-foreground flex items-center gap-2">
+            <span class="text-base flex items-center justify-center w-6 h-6 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-500">🎯</span>
+            Misión
+          </h3>
+          <p class="text-xs text-muted-foreground leading-relaxed">
+            Ofrecer una experiencia de compra elegante y eficiente, garantizando la autenticidad y el resguardo de nuestras botellas de calidad, y entregando a domicilio para acompañar las celebraciones más memorables de nuestros clientes.
+          </p>
+        </div>
+        
+        <div class="p-6 border border-zinc-850 bg-zinc-900/30 rounded-2xl space-y-3 shadow-inner">
+          <h3 class="font-bold text-sm text-foreground flex items-center gap-2">
+            <span class="text-base flex items-center justify-center w-6 h-6 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-500">👁️</span>
+            Visión
+          </h3>
+          <p class="text-xs text-muted-foreground leading-relaxed">
+            Ser reconocidos como la cava digital de referencia en el país, líder en la distribución de bebidas exclusivas y valorados por nuestro servicio excepcional, fiabilidad logística e innovación interactiva.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Categories Section -->
+  <section class="container-app space-y-8">
+    <div class="text-center space-y-2">
+      <div class="flex items-center justify-center gap-2">
+        <div class="gold-line"></div>
+        <span class="text-[10px] font-bold uppercase tracking-widest text-primary">Colecciones</span>
+        <div class="gold-line"></div>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-foreground">Categorías Destacadas</h2>
+      <p class="text-xs text-muted-foreground max-w-sm mx-auto">
+        Explora nuestros pasillos y estantes para dar con tu sabor preferido.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <a *ngFor="let cat of categories" [routerLink]="['/products']" [queryParams]="{ category: cat.slug }" class="group block h-full">
+        <div class="h-full p-6 border border-zinc-850 bg-zinc-950/30 rounded-2xl hover:border-primary/45 transition-all duration-300 transform hover:-translate-y-1 flex flex-col justify-between shadow-md hover:shadow-amber-500/5">
+          <div class="space-y-4">
+            <div class="flex items-center justify-center w-12 h-12 rounded-full bg-zinc-900 border border-zinc-800 text-2xl group-hover:scale-105 group-hover:border-primary/30 transition-all duration-300">
+              {{ cat.icon }}
+            </div>
+            <div class="space-y-1">
+              <h3 class="text-sm font-bold text-foreground group-hover:text-primary transition-colors">{{ cat.name }}</h3>
+              <p class="text-[10px] text-muted-foreground/60 leading-normal">{{ cat.desc }}</p>
+            </div>
+          </div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-primary flex items-center gap-1 pt-6 group-hover:translate-x-1 transition-transform">
+            Explorar →
+          </div>
+        </div>
+      </a>
+    </div>
+  </section>
+</div>
+

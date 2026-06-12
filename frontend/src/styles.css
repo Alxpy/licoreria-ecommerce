@@ -1,0 +1,212 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@import "tailwindcss";
+@import "@spartan-ng/brain/hlm-tailwind-preset.css";
+
+@source "./app/**/*.html";
+@source "./app/**/*.ts";
+
+/* =============================================
+SPARTAN UI CSS VARIABLES — Speakeasy Cellar Theme
+============================================= */
+@layer base {
+  :root {
+    color-scheme: dark;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --radius: 0.75rem;
+
+    /* Theme colors */
+    --background: oklch(0.14 0.015 240);
+    --foreground: oklch(0.92 0.015 75);
+    --card: oklch(0.17 0.018 240);
+    --card-foreground: oklch(0.92 0.015 75);
+    --popover: oklch(0.18 0.018 240);
+    --popover-foreground: oklch(0.92 0.015 75);
+    --primary: oklch(0.72 0.17 76); /* Oaked Amber */
+    --primary-foreground: oklch(0.14 0.015 240);
+    --secondary: oklch(0.24 0.03 55); /* Oak wood */
+    --secondary-foreground: oklch(0.92 0.015 75);
+    --muted: oklch(0.20 0.02 240);
+    --muted-foreground: oklch(0.65 0.02 75);
+    --accent: oklch(0.26 0.04 76);
+    --accent-foreground: oklch(0.92 0.015 75);
+    --destructive: oklch(0.60 0.18 25);
+    --destructive-foreground: oklch(0.98 0.01 75);
+    --border: oklch(0.24 0.02 240 / 70%); /* Whisper-quiet border */
+    --input: oklch(0.20 0.02 240);
+    --ring: oklch(0.72 0.17 76);
+
+    --sidebar: oklch(0.14 0.015 240);
+    --sidebar-foreground: oklch(0.92 0.015 75);
+    --sidebar-primary: oklch(0.72 0.17 76);
+    --sidebar-primary-foreground: oklch(0.14 0.015 240);
+    --sidebar-accent: oklch(0.24 0.03 55);
+    --sidebar-accent-foreground: oklch(0.92 0.015 75);
+    --sidebar-border: oklch(0.24 0.02 240 / 70%);
+    --sidebar-ring: oklch(0.72 0.17 76);
+  }
+
+  .dark {
+    --background: oklch(0.14 0.015 240);
+    --foreground: oklch(0.92 0.015 75);
+    --card: oklch(0.17 0.018 240);
+    --card-foreground: oklch(0.92 0.015 75);
+    --popover: oklch(0.18 0.018 240);
+    --popover-foreground: oklch(0.92 0.015 75);
+    --primary: oklch(0.72 0.17 76);
+    --primary-foreground: oklch(0.14 0.015 240);
+    --secondary: oklch(0.24 0.03 55);
+    --secondary-foreground: oklch(0.92 0.015 75);
+    --muted: oklch(0.20 0.02 240);
+    --muted-foreground: oklch(0.65 0.02 75);
+    --accent: oklch(0.26 0.04 76);
+    --accent-foreground: oklch(0.92 0.015 75);
+    --destructive: oklch(0.60 0.18 25);
+    --destructive-foreground: oklch(0.98 0.01 75);
+    --border: oklch(0.24 0.02 240 / 70%);
+    --input: oklch(0.20 0.02 240);
+    --ring: oklch(0.72 0.17 76);
+  }
+
+  * {
+    @apply border-border outline-ring/30;
+  }
+
+  body {
+    @apply bg-background text-foreground font-[Inter];
+    font-family: 'Inter', sans-serif;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* =============================================
+CUSTOM COMPONENT STYLES
+============================================= */
+@layer components {
+  /* Premium Obsidian Glass Card */
+  .glass-card {
+    @apply bg-zinc-950/60 backdrop-blur-md border border-zinc-800/80 rounded-2xl;
+  }
+
+  /* Elegant Champagne Gold to Oaked Amber text */
+  .gradient-text {
+    @apply bg-gradient-to-r from-amber-100 via-amber-300 to-amber-500 bg-clip-text text-transparent;
+  }
+
+  /* Speakeasy amber spotlight effect */
+  .hero-gradient {
+    background: radial-gradient(ellipse at center, oklch(0.22 0.06 76 / 35%) 0%, oklch(0.14 0.015 240) 80%);
+  }
+
+  /* Fine copper accent line */
+  .gold-line {
+    @apply h-[2px] w-16 rounded-full bg-gradient-to-r from-amber-300 to-amber-500;
+  }
+
+  /* Cellar product card */
+  .product-card {
+    @apply relative overflow-hidden rounded-2xl bg-card border border-border/60
+    transition-all duration-300 hover:shadow-2xl hover:shadow-amber-500/5
+    hover:border-primary/40 hover:-translate-y-0.5 cursor-pointer;
+  }
+
+  /* Wax Seal Category Badge */
+  .badge-category {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold
+    bg-red-950/80 text-red-200 border border-red-800/40 shadow-[inset_0_1px_3px_rgba(0,0,0,0.4)];
+  }
+
+  /* Primary Button - Metallic Amber */
+  .btn-primary {
+    @apply inline-flex items-center justify-center px-6 py-3 rounded-xl
+    bg-gradient-to-r from-amber-500 to-amber-600
+    text-zinc-950 font-bold text-sm
+    hover:from-amber-400 hover:to-amber-500
+    active:scale-95 transition-all duration-200
+    shadow-md shadow-amber-500/10 hover:shadow-amber-500/20;
+  }
+
+  /* Secondary Button - Quiet Border */
+  .btn-secondary {
+    @apply inline-flex items-center justify-center px-6 py-3 rounded-xl
+    border border-border/80 bg-zinc-950/30 text-foreground font-semibold text-sm
+    hover:bg-muted active:scale-95 transition-all duration-200;
+  }
+
+  /* Inset Input Field */
+  .input-field {
+    @apply w-full px-4 py-3 rounded-xl border border-border/80 bg-zinc-950/40
+    text-foreground placeholder:text-muted-foreground/60
+    focus:outline-none focus:ring-2 focus:ring-ring/50 focus:border-transparent
+    transition-all duration-200;
+  }
+
+  /* Section Title */
+  .section-title {
+    @apply text-3xl md:text-4xl font-extrabold tracking-tight text-foreground;
+  }
+
+  /* Container */
+  .container-app {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+}
+
+/* =============================================
+ANIMATIONS
+============================================= */
+@layer utilities {
+.animate-fade-in {
+animation: fadeIn 0.5s ease-in-out;
+}
+
+.animate-slide-up {
+animation: slideUp 0.6s ease-out;
+}
+
+.animate-scale-in {
+animation: scaleIn 0.3s ease-out;
+}
+}
+
+@keyframes fadeIn {
+from { opacity: 0; }
+to { opacity: 1; }
+}
+
+@keyframes slideUp {
+from { opacity: 0; transform: translateY(20px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scaleIn {
+from { opacity: 0; transform: scale(0.95); }
+to { opacity: 1; transform: scale(1); }
+}
+
+/* =============================================
+SCROLLBAR STYLES
+============================================= */
+::-webkit-scrollbar {
+width: 6px;
+height: 6px;
+}
+
+::-webkit-scrollbar-track {
+background: hsl(var(--background));
+}
+
+::-webkit-scrollbar-thumb {
+background: hsl(var(--border));
+border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+background: hsl(var(--muted-foreground));
+}
+
+
+
+/* Custom variables and base setups are defined at the top layer. */

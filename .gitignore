@@ -1,0 +1,28 @@
+# Dependency directories
+node_modules/
+**/node_modules/
+
+# Angular cache and build directories
+.angular/
+**/.angular/
+dist/
+**/dist/
+
+# SQLite database files
+*.db
+*.db-journal
+**/*.db
+**/*.db-journal
+
+# Environment variables
+.env
+**/.env
+backend/.env
+frontend/src/environments/environment.development.ts
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

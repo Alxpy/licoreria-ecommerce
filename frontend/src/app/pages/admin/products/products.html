@@ -1,0 +1,220 @@
+<div class="container-app py-10 space-y-10">
+  <div class="flex flex-col sm:flex-row justify-between items-center gap-6 pb-8 border-b border-zinc-900">
+    <div class="space-y-1.5 text-center sm:text-left">
+      <h1 class="text-3xl font-black tracking-tight text-foreground uppercase">Gestión de Productos</h1>
+      <p class="text-xs text-muted-foreground">Panel de administración para agregar, editar y eliminar productos de la tienda.</p>
+    </div>
+
+    <!-- Spartan UI Dialog for Product Add/Edit -->
+    <hlm-dialog>
+      <button hlmBtn (click)="openCreate()" hlmDialogTrigger class="text-xs px-5 py-2.5 btn-primary rounded-xl flex items-center gap-1.5 shadow-md shadow-amber-500/10">
+        <ng-icon name="lucidePlus" class="text-sm"></ng-icon>
+        <span>Nuevo Producto</span>
+      </button>
+
+      <hlm-dialog-content *brnDialogContent="let context" class="w-full max-w-lg bg-zinc-950 border border-zinc-850 p-6 rounded-3xl space-y-5 shadow-2xl">
+        <hlm-dialog-header class="space-y-1.5">
+          <h2 hlmDialogTitle class="text-lg font-black text-foreground uppercase tracking-wide">
+            {{ selectedProduct ? 'Editar Producto' : 'Crear Nuevo Producto' }}
+          </h2>
+          <p hlmDialogDescription class="text-xs text-muted-foreground/60">
+            Rellena los campos a continuación para guardar el producto en la cava.
+          </p>
+        </hlm-dialog-header>
+
+        <!-- Error Alert -->
+        <div *ngIf="errorMessage()" class="flex gap-2 items-start p-4 bg-red-950/20 border border-red-800/40 rounded-xl text-xs text-red-300">
+          <ng-icon name="lucideInfo" class="text-sm mt-0.5"></ng-icon>
+          <p>{{ errorMessage() }}</p>
+        </div>
+
+        <!-- Product Form -->
+        <form [formGroup]="productForm" (ngSubmit)="onSubmit(context.close)" class="space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+            <!-- Name -->
+            <div class="col-span-2 space-y-1.5">
+              <label hlmLabel for="name" class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Nombre del Producto</label>
+              <input hlmInput type="text" id="name" formControlName="name" placeholder="Ej: Johnnie Walker Double Black" class="input-field" />
+            </div>
+
+            <!-- Description -->
+            <div class="col-span-2 space-y-1.5">
+              <label hlmLabel for="description" class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Descripción</label>
+              <textarea hlmInput id="description" formControlName="description" placeholder="Ej: Blend madurado en barricas carbonizadas..." class="input-field min-h-[70px]"></textarea>
+            </div>
+
+            <!-- Price -->
+            <div class="space-y-1.5">
+              <label hlmLabel for="price" class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Precio ($)</label>
+              <input hlmInput type="number" step="0.01" id="price" formControlName="price" placeholder="45.99" class="input-field" />
+            </div>
+
+            <!-- Stock -->
+            <div class="space-y-1.5">
+              <label hlmLabel for="stock" class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Stock (Unidades)</label>
+              <input hlmInput type="number" id="stock" formControlName="stock" placeholder="20" class="input-field" />
+            </div>
+
+            <!-- Category -->
+            <div class="space-y-1.5">
+              <label hlmLabel for="category" class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Categoría</label>
+              <select id="category" formControlName="category" class="w-full text-xs bg-zinc-950 border border-zinc-850 py-2.5 px-3.5 rounded-xl focus:outline-none focus:border-primary text-foreground font-semibold cursor-pointer">
+                <option value="Whisky">Whisky</option>
+                <option value="Vino">Vino</option>
+                <option value="Cerveza">Cerveza</option>
+                <option value="Ron">Ron</option>
+              </select>
+            </div>
+
+            <!-- Image URL -->
+            <div class="col-span-2 space-y-1.5">
+              <label hlmLabel for="image" class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">URL de la Imagen</label>
+              <input hlmInput type="text" id="image" formControlName="image" placeholder="https://ejemplo.com/imagen.jpg" class="input-field" />
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-3 pt-5 border-t border-zinc-900">
+            <button hlmBtn type="button" variant="outline" class="text-xs rounded-xl border-zinc-850 hover:bg-zinc-900" (click)="context.close()">
+              Cancelar
+            </button>
+            <button hlmBtn type="submit" [disabled]="isFormLoading()" class="text-xs rounded-xl btn-primary px-5 flex items-center gap-1.5">
+              <span *ngIf="isFormLoading()" class="h-3 w-3 border-2 border-zinc-950 border-t-transparent rounded-full animate-spin"></span>
+              <span>Guardar</span>
+            </button>
+          </div>
+        </form>
+      </hlm-dialog-content>
+    </hlm-dialog>
+  </div>
+
+  <!-- Table list of products -->
+  <div class="glass-card overflow-hidden shadow-lg border border-zinc-850">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs border-collapse">
+        <thead>
+          <tr class="border-b border-zinc-900 bg-zinc-900/30 text-muted-foreground font-semibold uppercase tracking-wider">
+            <th class="p-4 pl-6">Imagen</th>
+            <th class="p-4">Nombre</th>
+            <th class="p-4">Categoría</th>
+            <th class="p-4">Precio</th>
+            <th class="p-4">Stock</th>
+            <th class="p-4 pr-6 text-right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-zinc-900/50">
+          <tr *ngFor="let product of products()" class="hover:bg-zinc-900/20 transition-colors text-foreground">
+            <td class="p-4 pl-6">
+              <div class="h-10 w-10 overflow-hidden rounded bg-zinc-950 flex items-center justify-center border border-zinc-850">
+                <img [src]="product.image || 'assets/no-image.png'" [alt]="product.name" class="h-full w-full object-cover" />
+              </div>
+            </td>
+            <td class="p-4 font-bold max-w-[240px] truncate" [title]="product.name">{{ product.name }}</td>
+            <td class="p-4 text-muted-foreground/85">
+              <span class="inline-block px-2 py-0.5 rounded-md bg-zinc-900 border border-zinc-850 text-[10px] uppercase font-bold text-amber-400">
+                {{ product.category }}
+              </span>
+            </td>
+            <td class="p-4 font-black font-mono text-sm">${{ product.price | number:'1.2-2' }}</td>
+            <td class="p-4">
+              <span [class]="product.stock === 0 ? 'text-destructive font-black' : product.stock <= 5 ? 'text-amber-400 font-bold' : 'text-muted-foreground/80 font-medium'">
+                {{ product.stock }} u.
+              </span>
+            </td>
+            <td class="p-4 pr-6 text-right space-x-1.5">
+              <!-- Edit Dialog trigger -->
+              <hlm-dialog>
+                <button hlmBtn variant="ghost" size="icon" (click)="openEdit(product)" hlmDialogTrigger class="rounded-lg hover:bg-zinc-900 hover:text-primary text-muted-foreground/70" aria-label="Editar producto">
+                  <ng-icon name="lucidePencil" class="text-sm"></ng-icon>
+                </button>
+                <hlm-dialog-content *brnDialogContent="let context" class="w-full max-w-lg bg-zinc-950 border border-zinc-850 p-6 rounded-3xl space-y-5 shadow-2xl">
+                  <hlm-dialog-header class="space-y-1.5">
+                    <h2 hlmDialogTitle class="text-lg font-black text-foreground uppercase tracking-wide">
+                      Editar Producto
+                    </h2>
+                    <p hlmDialogDescription class="text-xs text-muted-foreground/60">
+                      Modifica los campos a continuación para actualizar el producto en la cava.
+                    </p>
+                  </hlm-dialog-header>
+
+                  <!-- Error Alert -->
+                  <div *ngIf="errorMessage()" class="flex gap-2 items-start p-4 bg-red-950/20 border border-red-800/40 rounded-xl text-xs text-red-300">
+                    <ng-icon name="lucideInfo" class="text-sm mt-0.5"></ng-icon>
+                    <p>{{ errorMessage() }}</p>
+                  </div>
+
+                  <!-- Product Form -->
+                  <form [formGroup]="productForm" (ngSubmit)="onSubmit(context.close)" class="space-y-4 text-left">
+                    <div class="grid grid-cols-2 gap-4">
+                      <!-- Name -->
+                      <div class="col-span-2 space-y-1.5">
+                        <label hlmLabel for="edit-name" class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Nombre del Producto</label>
+                        <input hlmInput type="text" id="edit-name" formControlName="name" placeholder="Jack Daniel's..." class="input-field" />
+                      </div>
+
+                      <!-- Description -->
+                      <div class="col-span-2 space-y-1.5">
+                        <label hlmLabel for="edit-description" class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Descripción</label>
+                        <textarea hlmInput id="edit-description" formControlName="description" placeholder="..." class="input-field min-h-[70px]"></textarea>
+                      </div>
+
+                      <!-- Price -->
+                      <div class="space-y-1.5">
+                        <label hlmLabel for="edit-price" class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Precio ($)</label>
+                        <input hlmInput type="number" step="0.01" id="edit-price" formControlName="price" placeholder="45.99" class="input-field" />
+                      </div>
+
+                      <!-- Stock -->
+                      <div class="space-y-1.5">
+                        <label hlmLabel for="edit-stock" class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Stock</label>
+                        <input hlmInput type="number" id="edit-stock" formControlName="stock" placeholder="20" class="input-field" />
+                      </div>
+
+                      <!-- Category -->
+                      <div class="space-y-1.5">
+                        <label hlmLabel for="edit-category" class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Categoría</label>
+                        <select id="edit-category" formControlName="category" class="w-full text-xs bg-zinc-950 border border-zinc-850 py-2.5 px-3.5 rounded-xl focus:outline-none focus:border-primary text-foreground font-semibold cursor-pointer">
+                          <option value="Whisky">Whisky</option>
+                          <option value="Vino">Vino</option>
+                          <option value="Cerveza">Cerveza</option>
+                          <option value="Ron">Ron</option>
+                        </select>
+                      </div>
+
+                      <!-- Image URL -->
+                      <div class="col-span-2 space-y-1.5">
+                        <label hlmLabel for="edit-image" class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">URL de Imagen</label>
+                        <input hlmInput type="text" id="edit-image" formControlName="image" placeholder="https://..." class="input-field" />
+                      </div>
+                    </div>
+
+                    <div class="flex justify-end gap-3 pt-5 border-t border-zinc-900">
+                      <button hlmBtn type="button" variant="outline" class="text-xs rounded-xl border-zinc-850 hover:bg-zinc-900" (click)="context.close()">
+                        Cancelar
+                      </button>
+                      <button hlmBtn type="submit" [disabled]="isFormLoading()" class="text-xs rounded-xl btn-primary px-5 flex items-center gap-1.5">
+                        <span *ngIf="isFormLoading()" class="h-3 w-3 border-2 border-zinc-950 border-t-transparent rounded-full animate-spin"></span>
+                        <span>Guardar</span>
+                      </button>
+                    </div>
+                  </form>
+                </hlm-dialog-content>
+              </hlm-dialog>
+
+              <button hlmBtn variant="ghost" size="icon" (click)="deleteProduct(product.id)" class="rounded-lg hover:bg-zinc-900 hover:text-destructive text-muted-foreground/70" aria-label="Eliminar producto">
+                <ng-icon name="lucideTrash" class="text-sm"></ng-icon>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Empty Table State -->
+    <div *ngIf="products().length === 0" class="text-center py-20 text-muted-foreground/50 space-y-3">
+      <span class="text-4xl">🍹</span>
+      <p class="font-bold text-foreground">No hay botellas registradas</p>
+      <p class="text-xs text-muted-foreground/40">Crea un producto nuevo para empezar a llenar tu bodega.</p>
+    </div>
+  </div>
+</div>
+
